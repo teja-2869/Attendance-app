@@ -1,0 +1,1702 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta
+            name="apple-mobile-web-app-status-bar-style"
+            content="black-translucent"
+        />
+        <title>Attendance App</title>
+        <link rel="icon" href="logo.jpeg" type="image/jpeg" />
+        <style>
+                :root {
+                    --primary-color: #667eea;
+                    --secondary-color: #764ba2;
+                    --accent-color: #f093fb;
+                    --success-color: #4caf50;
+                    --danger-color: #f44336;
+                    --warning-color: #ff9800;
+                    --info-color: #2196f3;
+                    --light-color: #f8f9fa;
+                    --dark-color: #343a40;
+                    --glass-bg: rgba(255, 255, 255, 0.1);
+                    --glass-border: rgba(255, 255, 255, 0.2);
+                    --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+                    --shadow-medium: 0 12px 40px rgba(0, 0, 0, 0.15);
+                    --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.25);
+                }
+
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                    margin: 0;
+                    padding: 0;
+                    background: linear-gradient(
+                        135deg,
+                        var(--primary-color) 0%,
+                        var(--secondary-color) 100%
+                    );
+                    min-height: 100vh;
+                    overflow-x: hidden;
+                    line-height: 1.6;
+                }
+
+                .hidden {
+                    display: none !important;
+                }
+
+                /* Splash Screen */
+                #splash-screen {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100vh;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    align-items: center;
+                    background: var(--gradient-primary);
+                    z-index: 1000;
+                    animation: fadeOut 0.6s ease-out 3.5s forwards;
+                }
+
+                #splash-screen img {
+                    max-width: 220px;
+                    max-height: 220px;
+                    border-radius: 25%;
+                    box-shadow: var(--shadow-heavy), var(--shadow-glow);
+                    animation: pulse 2.5s infinite ease-in-out;
+                    border: 4px solid rgba(255, 255, 255, 0.3);
+                }
+
+                #splash-screen::after {
+                    content: "ATTENDANCE APP";
+                    margin-top: 30px;
+                    color: white;
+                    text-shadow: 2px 2px 4px rgb(0 0 0 / 18%);
+                    font-size: 24px;
+                    font-weight: 700;
+                    letter-spacing: 3px;
+                    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+                    animation: slideUp 1s ease-out 0.5s both;
+                }
+
+                @keyframes fadeOut {
+                    from {
+                        opacity: 1;
+                    }
+                    to {
+                        opacity: 0;
+                    }
+                }
+
+                @keyframes pulse {
+                    0%,
+                    100% {
+                        transform: scale(1);
+                    }
+                    50% {
+                        transform: scale(1.05);
+                    }
+                }
+
+                /* Logo in Top-Right */
+                .top-logo {
+                    position: absolute;
+                    top: 6px;
+                    right: 10px;
+                    width: 60px;
+                    height: 60px;
+                    border-radius: 25%;
+                    border: 1px solid var(--dark-color);
+                    box-shadow: var(--shadow-light);
+                    transition: transform 0.3s ease;
+                }
+
+                .top-logo:hover {
+                    transform: scale(1.1);
+                }
+
+                /* Form Containers */
+                .form-container {
+                    background: linear-gradient(
+                        135deg,
+                        var(--primary-color) 0%,
+                        var(--secondary-color) 100%
+                    );
+                    font-family: inherit;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    min-height: 100vh;
+                    margin: 0;
+                    position: relative;
+                    padding: 20px;
+                }
+
+                .register-container,
+                .login-container,
+                .forgot-password-container,
+                .class-details-container,
+                .absentees-container,
+                .profile-container {
+                    background: var(--glass-bg);
+                    backdrop-filter: blur(20px);
+                    border: 1px solid var(--glass-border);
+                    padding: 40px;
+                    border-radius: 20px;
+                    box-shadow: var(--shadow-medium);
+                    width: 100%;
+                    max-width: 400px;
+                    text-align: center;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    color: white;
+                    transition:
+                        transform 0.3s ease,
+                        box-shadow 0.3s ease;
+                }
+
+                .register-container:hover,
+                .login-container:hover,
+                .forgot-password-container:hover,
+                .class-details-container:hover,
+                .absentees-container:hover,
+                .profile-container:hover {
+                    transform: translateY(-5px);
+                    box-shadow: var(--shadow-heavy);
+                }
+
+                .absentees-container,
+                .profile-container {
+                    max-width: 600px;
+                }
+
+                .attendance-details-container {
+                    max-width: 700px;
+                }
+
+                h2 {
+                    background: linear-gradient(
+                        123deg,
+                        #d721b3,
+                        #d2a0e7,
+                        #a1d5d7e3,
+                        #11e5d3
+                    );
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                    margin-bottom: 30px;
+                    font-weight: 700;
+                    font-size: 2.2rem;
+                    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+                }
+
+                .input-group {
+                    position: relative;
+                    margin-bottom: 25px;
+                }
+
+                .input-group input,
+                .input-group select {
+                    width: 100%;
+                    padding: 15px 50px 15px 20px;
+                    border: none;
+                    border-radius: 15px;
+                    background: rgba(255, 255, 255, 0.15);
+                    backdrop-filter: blur(10px);
+                    color: white;
+                    font-size: 16px;
+                    transition: all 0.3s ease;
+                    border: 2px solid transparent;
+                }
+
+                .input-group input:focus,
+                .input-group select:focus {
+                    outline: none;
+                    background: rgba(255, 255, 255, 0.25);
+                    border-color: var(--accent-color);
+                    transform: translateY(-2px);
+                    box-shadow: var(--shadow-light);
+                }
+
+                .input-group select {
+                    padding: 15px 20px;
+                    appearance: none;
+                    -webkit-appearance: none;
+                    -moz-appearance: none;
+                    cursor: pointer;
+                }
+
+                input::placeholder {
+                    color: rgba(255, 255, 255, 0.7);
+                }
+
+                select option {
+                    background: var(--dark-color);
+                    color: white;
+                }
+
+                .icon {
+                    position: absolute;
+                    right: 15px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: rgba(255, 255, 255, 0.8);
+                    font-size: 18px;
+                }
+
+                button {
+                    width: 100%;
+                    padding: 15px;
+                    border: none;
+                    border-radius: 15px;
+                    background: linear-gradient(
+                        45deg,
+                        var(--accent-color),
+                        var(--info-color)
+                    );
+                    color: white;
+                    font-size: 16px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    margin-bottom: 15px;
+                    transition: all 0.3s ease;
+                    box-shadow: var(--shadow-light);
+                }
+
+                button:hover {
+                    transform: translateY(-2px);
+                    box-shadow: var(--shadow-medium);
+                    background: linear-gradient(
+                        45deg,
+                        var(--info-color),
+                        var(--accent-color)
+                    );
+                }
+
+                button:active {
+                    transform: translateY(0);
+                }
+
+                .continue-button {
+                    width: auto;
+                    padding: 12px 25px;
+                    margin: 10px;
+                    display: inline-block;
+                    border-radius: 25px;
+                }
+
+                .login-link,
+                .register-link,
+                .forgot-password-link {
+                    margin-top: 20px;
+                    color: rgba(255, 255, 255, 0.9);
+                    text-decoration: none;
+                    display: block;
+                    font-size: 14px;
+                }
+
+                .login-link a,
+                .register-link a,
+                .forgot-password-link a {
+                    color: var(--accent-color);
+                    text-decoration: none;
+                    font-weight: 600;
+                    transition: color 0.3s ease;
+                }
+
+                .login-link a:hover,
+                .register-link a:hover,
+                .forgot-password-link a:hover {
+                    color: var(--info-color);
+                }
+
+                .error {
+                    color: var(--danger-color);
+                    font-size: 12px;
+                    margin-top: 5px;
+                    display: none;
+                    background: rgba(244, 67, 54, 0.1);
+                    padding: 5px 10px;
+                    border-radius: 8px;
+                }
+
+                .options {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 20px;
+                    color: rgba(255, 255, 255, 0.9);
+                    font-size: 14px;
+                }
+
+                .options a {
+                    color: var(--accent-color);
+                    text-decoration: none;
+                    font-weight: 500;
+                    transition: color 0.3s ease;
+                }
+
+                .options a:hover {
+                    color: var(--info-color);
+                }
+
+                #manual-entry input {
+                    width: 100%;
+                    padding: 12px 20px;
+                    border: none;
+                    border-radius: 12px;
+                    background: rgba(255, 255, 255, 0.15);
+                    backdrop-filter: blur(10px);
+                    color: white;
+                    font-size: 16px;
+                    margin-bottom: 15px;
+                    transition: all 0.3s ease;
+                }
+
+                #manual-entry input:focus {
+                    background: rgba(255, 255, 255, 0.25);
+                    transform: translateY(-1px);
+                    box-shadow: var(--shadow-light);
+                }
+
+                #absentees-table,
+                #profile-table,
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-bottom: 20px;
+                    color: white;
+                    background: rgba(255, 255, 255, 0.05);
+                    border-radius: 15px;
+                    overflow: hidden;
+                    box-shadow: var(--shadow-light);
+                }
+
+                #absentees-table th,
+                #absentees-table td,
+                #profile-table th,
+                #profile-table td,
+                table th,
+                table td {
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    padding: 15px;
+                    text-align: left;
+                }
+
+                #absentees-table th,
+                #profile-table th,
+                table th {
+                    background: rgba(255, 255, 255, 0.2);
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    font-size: 14px;
+                    letter-spacing: 1px;
+                }
+
+                #absentees-table td,
+                #profile-table td,
+                table td {
+                    background: rgba(255, 255, 255, 0.1);
+                    transition: background 0.3s ease;
+                }
+
+                table tbody tr:hover td {
+                    background: rgba(255, 255, 255, 0.15);
+                }
+
+                #attendance-page {
+                    position: relative;
+                    min-height: 100vh;
+                    background: linear-gradient(
+                        135deg,
+                        #e3f2fd 0%,
+                        #bbdefb 50%,
+                        #90caf9 100%
+                    );
+                }
+
+                header {
+                    text-align: center;
+                    padding: 30px 20px;
+                    background: linear-gradient(
+                        135deg,
+                        var(--primary-color) 0%,
+                        var(--secondary-color) 100%
+                    );
+                    color: white;
+                    box-shadow: var(--shadow-medium);
+                }
+
+                header h1 {
+                    font-size: 3.5rem;
+                    font-weight: 800;
+                    margin: 0;
+                    background: white;
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                    text-shadow: 2px 2px 4px rgb(0 0 0 / 23%);
+                    letter-spacing: 2px;
+                }
+
+                .date-container {
+                    text-align: center;
+                    padding: 30px 20px;
+                    background: rgba(255, 255, 255, 0.9);
+                    margin: 20px;
+                    border-radius: 20px;
+                    box-shadow: var(--shadow-light);
+                    backdrop-filter: blur(10px);
+                }
+
+                .date-container input,
+                .date-container select {
+                    padding: 12px 20px;
+                    font-size: 16px;
+                    border: 2px solid rgb(0 0 0 / 59%);
+                    border-radius: 12px;
+                    background: #c7c7c742;
+                    color: #121314;
+                    transition: all 0.3s ease;
+                    margin: 5px;
+                }
+
+                .date-container input:focus,
+                .date-container select:focus {
+                    outline: none;
+                    border-color: var(--primary-color);
+                    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                }
+
+                .date-container label {
+                    color: var(--dark-color);
+                    font-weight: 600;
+                    margin-right: 10px;
+                }
+
+                .attendance-container {
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    padding: 20px;
+                }
+
+                .attendance-box {
+                    display: flex;
+                    align-items: center;
+                    border: none;
+                    padding: 20px;
+                    margin-bottom: 15px;
+                    background: white;
+                    border-radius: 15px;
+                    box-shadow: var(--shadow-light);
+                    transition: all 0.3s ease;
+                }
+
+                .attendance-box:hover {
+                    transform: translateY(-3px);
+                    box-shadow: var(--shadow-medium);
+                }
+
+                line-heightudent-info {
+                    flex: 1;
+                    padding: 0 15px;
+                    color: #000000;
+                }
+
+                .student-info strong {
+                    font-size: 25px;
+                    color: #0064ff;
+                    font-weight: 700;
+                }
+
+                .attendance-buttons {
+                    display: flex;
+                    gap: 15px;
+                    padding: 0 15px;
+                    min-width: 120px;
+                    justify-content: center;
+                    align-items: center;
+                }
+
+                .attendance-button {
+                    width: 50px;
+                    height: 50px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    color: white;
+                    font-weight: bold;
+                    font-size: 18px;
+                    border-radius: 10%;
+                    cursor: pointer;
+                    user-select: none;
+                    touch-action: manipulation;
+                    transition: all 0.3s ease;
+                    box-shadow: var(--shadow-light);
+                }
+
+                .attendance-button:hover {
+                    transform: scale(1.1);
+                    box-shadow: var(--shadow-medium);
+                }
+
+                .absent {
+                    background: red;
+                }
+
+                .present {
+                    background: green;
+                }
+
+                .selected {
+                    border: 5px solid var(--dark-color);
+                    box-shadow: 0 0 20px rgba(255, 152, 0, 0.5);
+                }
+
+                .save-button {
+                    display: block;
+                    margin: 30px auto;
+                    padding: 15px 30px;
+                    font-size: 18px;
+                    font-weight: 600;
+                    border: 2px solid var(--dark-color);
+                    background: linear-gradient(150deg, #2ccd33, #df2f50);
+                    color: white;
+                    border: none;
+                    border-radius: 25px;
+                    cursor: pointer;
+                    box-shadow: var(--shadow-medium);
+                    transition: all 0.3s ease;
+                }
+
+                .save-button:hover {
+                    transform: translateY(-3px);
+                    box-shadow: var(--shadow-heavy);
+                    background: linear-gradient(150deg, #df2f50, #2ccd33);
+                }
+
+                .menu-container {
+                    position: relative;
+                    padding: 6px;
+                }
+
+                .menu-button {
+                    font-size: 28px;
+                    cursor: pointer;
+                    color: var(--dark-color);
+                    background: white;
+                    border-radius: 25%;
+                    border: 1px solid var(--dark-color);
+                    padding: 15px;
+                    box-shadow: var(--shadow-light);
+                    transition: all 0.3s ease;
+                    width: 60px;
+                    height: 60px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .menu-button:hover {
+                    transform: scale(1.1);
+                    box-shadow: var(--shadow-medium);
+                    background: var(--light-color);
+                }
+
+                .menu-dropdown {
+                    position: absolute;
+                    top: 80px;
+                    left: 20px;
+                    background: white;
+                    border: none;
+                    border-radius: 15px;
+                    box-shadow: var(--shadow-heavy);
+                    display: none;
+                    overflow: hidden;
+                    min-width: 200px;
+                    z-index: 100;
+                }
+
+                .menu-dropdown a {
+                    display: block;
+                    padding: 15px 20px;
+                    text-decoration: none;
+                    color: var(--dark-color);
+                    font-weight: 500;
+                    transition: all 0.3s ease;
+                    border-bottom: 1px solid rgb(0 0 0 / 30%);
+                }
+
+                .menu-dropdown a:last-child {
+                    border-bottom: none;
+                }
+
+                .menu-dropdown a:hover {
+                    background: var(--primary-color);
+                    color: white;
+                }
+
+                .edit-input {
+                    width: 100%;
+                    padding: 10px 15px;
+                    background: rgba(255, 255, 255, 0.9);
+                    color: var(--dark-color);
+                    border: 2px solid var(--glass-border);
+                    border-radius: 10px;
+                    transition: all 0.3s ease;
+                }
+
+                .edit-input:focus {
+                    outline: none;
+                    border-color: var(--primary-color);
+                    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                }
+
+                /* Period selection styling */
+                #periods-selection {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    justify-content: center;
+                    align-items: center;
+                    margin: 16px 0;
+                }
+
+                #periods-selection label {
+                    background: var(--glass-bg);
+                    backdrop-filter: blur(10px);
+                    padding: 12px 16px;
+                    border-radius: var(--border-radius-small);
+                    border: 1px solid rgb(111 107 107 / 79%);
+                    cursor: pointer;
+                    transition: var(--transition);
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                #periods-selection label:hover {
+                    background: rgba(255, 255, 255, 0.2);
+                    transform: translateY(-2px);
+                    background: var(--primary-color);
+                }
+
+                #periods-selection input[type="checkbox"] {
+                    width: auto;
+                    margin: 0;
+                    accent-color: var(--primary-color);
+                }
+
+                /* Responsive design */
+                @media (max-width: 768px) {
+                    .register-container,
+                    .login-container,
+                    .forgot-password-container,
+                    .class-details-container,
+                    .absentees-container,
+                    .profile-container {
+                        margin: 63px -7px;
+                        padding: 30px 20px;
+                    }
+
+                    header h1 {
+                        font-size: 2.5rem;
+                    }
+
+                    .attendance-box {
+                        flex-direction: column;
+                        text-align: center;
+                        border: 2px solid var(--dark-color);
+                        gap: 15px;
+                    }
+
+                    .attendance-buttons {
+            as            margin-top: 10px;
+                    }
+
+                    .date-container {
+                        margin: 10px;
+                        border: 2px solid var(--dark-color);
+                        padding: 20px 15px;
+                    }
+
+                    #periods-selection {
+                        grid-template-columns: 1fr;
+                    }
+                }
+
+                /* Animation classes */
+                .fade-in {
+                    animation: fadeIn 0.5s ease-in;
+                }
+
+                @keyframes fadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                .slide-up {
+                    animation: slideUp 0.3s ease-out;
+                }
+
+                @keyframes slideUp {
+                    from {
+                        transform: translateY(30px);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateY(0);
+                        opacity: 1;
+                    }
+                }
+
+                /* Loading spinner */
+                .loading-spinner {
+                    border: 4px solid rgba(255, 255, 255, 0.3);
+                    border-radius: 50%;
+                    border-top: 4px solid white;
+                    width: 30px;
+                    height: 30px;
+                    animation: spin 1s linear infinite;
+                    display: inline-block;
+                    margin-right: 10px;
+                }
+
+                @keyframes spin {
+                    0% {
+                        transform: rotate(0deg);
+                    }
+                    100% {
+                        transform: rotate(360deg);
+                    }
+                }
+
+                body {
+                    font-family: "Arial", sans-serif;
+                    margin: 0;
+                    padding: 0;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    min-height: 100vh;
+                    color: black;
+                }
+
+                #attendance-page {
+                    background: skyblue;
+                    min-height: 100vh;
+                }
+        </style>
+    </head>
+    <body>
+        <!-- Splash Screen -->
+        <div id="splash-screen">
+            <img src="logo.jpeg" alt="Attendance App Logo" />
+        </div>
+
+        <!-- User Details Form (Registration) -->
+        <div id="user-details-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container">
+                <h2>Register</h2>
+                <form id="userDetailsForm">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="name"
+                            placeholder="Name"
+                            required
+                        />
+                        <span class="icon">👤</span>
+                        <div class="error" id="name-error">
+                            Name must be at least 3 characters long
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="tel"
+                            id="phone"
+                            placeholder="Phone Number"
+                            required
+                        />
+                        <span class="icon">📞</span>
+                        <div class="error" id="phone-error">
+                            Please enter a valid phone number
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Email"
+                            required
+                        />
+                        <span class="icon">📧</span>
+                        <div class="error" id="email-error">
+                            Please enter a valid email address
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Create Your Password"
+                            required
+                        />
+                        <span class="icon">🔒</span>
+                        <div class="error" id="password-error">
+                            Password must be at least 8 characters long
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <select id="institution-type" required>
+                            <option value="" disabled selected>
+                                -- Select Institution Type --
+                            </option>
+                            <option value="school">School</option>
+                            <option value="college">College</option>
+                        </select>
+                        <div class="error" id="institution-type-error">
+                            Please select an institution type
+                        </div>
+                    </div>
+                    <button type="submit">Register</button>
+                    <div class="login-link">
+                        Already have an account?
+                        <a href="#" onclick="showLogin()">Login</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="login-container">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <input
+                            type="email"
+                            id="login-email"
+                            placeholder="Email"
+                            required
+                        />
+                        <span class="icon">📧</span>
+                        <div class="error" id="login-email-error">
+                            Please enter a valid email address
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            id="login-password"
+                            placeholder="Password"
+                            required
+                        />
+                        <span class="icon">🔒</span>
+                        <div class="error" id="login-password-error">
+                            Password must be at least 8 characters long
+                        </div>
+                    </div>
+                    <div class="options">
+                        <label><input type="checkbox" /> Remember me</label>
+                        <a href="#" onclick="showForgotPassword()"
+                            >Forgot password?</a
+                        >
+                    </div>
+                    <button type="submit">Login</button>
+                    <div class="register-link">
+                        Don't have an account?
+                        <a href="#" onclick="showRegister()">Register</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Forgot Password Page -->
+        <div id="forgot-password" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="forgot-password-container">
+                <h2>Forgot Password</h2>
+                <form id="forgotPasswordForm">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="reset-email-or-phone"
+                            placeholder="Email or Phone Number"
+                            required
+                        />
+                        <span class="icon">📧</span>
+                        <div class="error" id="reset-email-or-phone-error">
+                            Please enter a valid email or phone number
+                        </div>
+                    </div>
+                    <button type="submit">Verify</button>
+                    <div class="login-link">
+                        Back to <a href="#" onclick="showLogin()">Login</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Class Details Form -->
+        <div id="class-details-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="class-details-container">
+                <h2>Class Details</h2>
+                <div id="school-details" class="hidden">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="school-name"
+                            placeholder="School Name"
+                            required
+                        />
+                        <span class="icon">🏫</span>
+                        <div class="error" id="school-name-error">
+                            School name is required
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <select id="class" required>
+                            <option value="" disabled selected>
+                                -- Select Class --
+                            </option>
+                            <option value="1">1st Class</option>
+                            <option value="2">2nd Class</option>
+                            <option value="3">3rd Class</option>
+                            <option value="4">4th Class</option>
+                            <option value="5">5th Class</option>
+                            <option value="6">6th Class</option>
+                            <option value="7">7th Class</option>
+                            <option value="8">8th Class</option>
+                            <option value="9">9th Class</option>
+                            <option value="10">10th Class</option>
+                        </select>
+                        <div class="error" id="class-error">
+                            Please select a class
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="school-section"
+                            placeholder="Section"
+                            required
+                        />
+                        <span class="icon">📚</span>
+                        <div class="error" id="school-section-error">
+                            Section is required
+                        </div>
+                    </div>
+                </div>
+                <div id="college-details" class="hidden">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="college-name"
+                            placeholder="College Name"
+                            required
+                        />
+                        <span class="icon">🏫</span>
+                        <div class="error" id="college-name-error">
+                            College name is required
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <select id="year" required>
+                            <option value="" disabled selected>
+                                -- Select Year --
+                            </option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                        <div class="error" id="year-error">
+                            Please select a year
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="branch"
+                            placeholder="Branch"
+                            required
+                        />
+                        <span class="icon">🌳</span>
+                        <div class="error" id="branch-error">
+                            Branch is required
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="college-section"
+                            placeholder="Section"
+                            required
+                        />
+                        <span class="icon">📚</span>
+                        <div class="error" id="college-section-error">
+                            Section is required
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <select id="role" required>
+                            <option value="" disabled selected>
+                                -- Select Role --
+                            </option>
+                            <option value="CR">Class Representarive(CR)</option>
+                            <option value="LR">
+                                Ladies Representative(LR)
+                            </option>
+                            <option value="teacher">Class Teacher</option>
+                        </select>
+                        <div class="error" id="role-error">
+                            Please select a role
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <input
+                        type="number"
+                        id="num-periods"
+                        placeholder="Number of Periods"
+                        min="1"
+                        required
+                    />
+                    <span class="icon">🕐</span>
+                </div>
+                <div class="input-group">
+                    <input
+                        type="number"
+                        id="num-subjects"
+                        placeholder="Number of Subjects"
+                        min="1"
+                        required
+                    />
+                    <span class="icon">📚</span>
+                </div>
+                <div id="subjects-entry"></div>
+                <div class="input-group">
+                    <input
+                        type="number"
+                        id="num-students"
+                        placeholder="Number of Students"
+                        min="1"
+                        required
+                    />
+                    <span class="icon">👥</span>
+                </div>
+                <div class="input-group">
+                    <input
+                        type="text"
+                        id="start-roll"
+                        placeholder="Starting Roll Number"
+                        required
+                    />
+                    <span class="icon">🔢</span>
+                </div>
+                <div class="input-group">
+                    <input
+                        type="file"
+                        id="student-file"
+                        accept=".txt,.csv"
+                        style="
+                            background: rgba(255, 255, 255, 0.2);
+                            color: white;
+                            padding: 10px;
+                            border-radius: 25px;
+                            width: 90%;
+                        "
+                    />
+                    <button
+                        type="button"
+                        onclick="uploadStudentFile()"
+                        style="margin-top: 10px; width: auto; padding: 5px 15px"
+                    >
+                        Upload File
+                    </button>
+                </div>
+                <div id="manual-entry"></div>
+                <button class="continue-button" onclick="saveClassDetails()">
+                    Save
+                </button>
+                <button
+                    class="continue-button"
+                    id="back-to-attendance"
+                    onclick="goBackToAttendance()"
+                    style="display: none"
+                >
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Attendance Page -->
+        <div id="attendance-page" class="hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="menu-container">
+                <span class="menu-button" onclick="toggleMenu()">☰</span>
+                <div class="menu-dropdown" id="menu-dropdown">
+                    <a href="#" onclick="showAttendanceDetails()"
+                        >Absentees Details</a
+                    >
+                    <a href="#" onclick="showPresenteesDetails()"
+                        >Presentees Details</a
+                    >
+                    <a href="#" onclick="showStudentAttendance()"
+                        >Attendance of a Student</a
+                    >
+                    <a href="#" onclick="showMonthlyRecord()">Monthly Record</a>
+                    <a href="#" onclick="showAnalyticsDashboard()"
+                        >Analytics Dashboard</a
+                    >
+                    <a href="#" onclick="showBulkImport()"
+                        >Bulk Student Import</a
+                    >
+                    <a href="#" onclick="editClassDetails()"
+                        >Edit Class Details</a
+                    >
+                    <a href="#" onclick="addNewStudent()">Add New Student</a>
+                    <a href="#" onclick="generateQRCode()"
+                        >QR Code Attendance</a
+                    >
+                    <a href="#" onclick="showProfile()">My Profile</a>
+                    <a href="#" onclick="logout()">Logout</a>
+                </div>
+            </div>
+            <header>
+                <h1 style="font-size: 50px">ATTENDANCE</h1>
+                <div
+                    id="college-info"
+                    style="font-size: 18px; margin-top: 10px; color: white"
+                ></div>
+            </header>
+            <div class="date-container">
+                <label for="attendance-date" style="color: black"
+                    >Enter Date:
+                </label>
+                <input
+                    type="date"
+                    id="attendance-date"
+                    name="attendance-date"
+                    required
+                />
+                <div style="margin-top: 15px">
+                    <label style="color: black; font-weight: bold"
+                        >Select Periods:
+                    </label>
+                    <div
+                        id="periods-selection"
+                        style="
+                            margin: 10px 0;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 5px;
+                        "
+                    ></div>
+                </div>
+                <div style="margin-top: 15px">
+                    <label
+                        for="subject-select"
+                        style="color: black; font-weight: bold"
+                        >Subject:
+                    </label>
+                    <select
+                        id="subject-select"
+                        style="
+                            padding: 10px;
+                            font-size: 16px;
+                            border-radius: 5px;
+                            margin-left: 10px;
+                        "
+                        required
+                    >
+                        <option value="" disabled selected>
+                            -- Select Subject --
+                        </option>
+                    </select>
+                </div>
+                <div style="margin-top: 15px">
+                    <label
+                        for="bulk-attendance"
+                        style="color: black; font-weight: bold"
+                        >Bulk Attendance:
+                    </label>
+                    <select
+                        id="bulk-attendance"
+                        onchange="handleBulkAttendance()"
+                        style="
+                            padding: 10px;
+                            font-size: 16px;
+                            border-radius: 5px;
+                            margin-left: 10px;
+                        "
+                    >
+                        <option value="" disabled selected>
+                            -- Select Option --
+                        </option>
+                        <option value="all-present">All Present</option>
+                        <option value="all-absent">All Absent</option>
+                    </select>
+                </div>
+                <div
+                    id="pull-to-refresh"
+                    style="
+                        text-align: center;
+                        padding: 10px;
+                        color: #666;
+                        font-size: 14px;
+                        display: none;
+                    "
+                >
+                    Pull down to refresh
+                </div>
+            </div>
+            <div class="attendance-container" id="container"></div>
+            <button class="save-button" onclick="saveAttendance()">
+                Save Attendance
+            </button>
+        </div>
+
+        <!-- Attendance Details Screen -->
+        <div id="attendance-details-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="attendance-details-container">
+                <h2>Attendance Details</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>PERIOD</th>
+                            <th id="attendance-dates-header">PRESENT/ABSENT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-details-body"></tbody>
+                </table>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Absentees Confirmation Screen -->
+        <div id="absentees-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="absentees-container">
+                <h2>Absentees List</h2>
+                <div id="absentees-list"></div>
+                <div style="margin-top: 20px">
+                    <button
+                        class="continue-button"
+                        onclick="proceedToSaveAttendance()"
+                        style="background-color: #000000; color: white"
+                    >
+                        Proceed
+                    </button>
+                    <button
+                        class="continue-button"
+                        onclick="goBackToAttendance()"
+                    >
+                        Back
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profile-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="profile-container">
+                <h2>My Profile</h2>
+                <table id="profile-table">
+                    <tbody id="profile-body"></tbody>
+                </table>
+                <button class="continue-button" onclick="editProfile()">
+                    Edit
+                </button>
+                <button
+                    class="continue-button hidden"
+                    id="save-profile"
+                    onclick="saveProfile()"
+                >
+                    Save
+                </button>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Student Selection Screen -->
+        <div id="student-selection-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container">
+                <h2>Select Student</h2>
+                <div class="input-group">
+                    <select id="student-select" required>
+                        <option value="" disabled selected>
+                            -- Select Student --
+                        </option>
+                    </select>
+                </div>
+                <button
+                    class="continue-button"
+                    onclick="loadStudentAttendance()"
+                >
+                    View Attendance
+                </button>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Monthly Record Selection Screen -->
+        <div id="monthly-record-selection-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container">
+                <h2>Select Month and Year</h2>
+                <div class="input-group">
+                    <select id="month-select" required>
+                        <option value="" disabled selected>
+                            -- Select Month --
+                        </option>
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <select id="year-select" required>
+                        <option value="" disabled selected>
+                            -- Select Year --
+                        </option>
+                    </select>
+                </div>
+                <button class="continue-button" onclick="loadMonthlyRecord()">
+                    View Monthly Record
+                </button>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Monthly Record Display Screen -->
+        <div id="monthly-record-display-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div
+                class="monthly-record-container"
+                style="
+                    width: 100%;
+                    max-width: 1200px;
+                    max-height: 90vh;
+                    overflow: auto;
+                "
+            >
+                <h2 id="monthly-record-title">Monthly Record</h2>
+                <div
+                    id="monthly-record-table-container"
+                    style="overflow-x: auto"
+                >
+                    <table id="monthly-record-table" style="min-width: 500px">
+                        <thead id="monthly-record-head"></thead>
+                        <tbody id="monthly-record-body"></tbody>
+                    </table>
+                </div>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Date Selection Screen -->
+        <div id="date-selection-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container">
+                <h2>Select Date and Subject</h2>
+                <div class="input-group">
+                    <select id="date-select" required>
+                        <option value="" disabled selected>
+                            -- Select Date --
+                        </option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <select id="period-select" required>
+                        <option value="" disabled selected>
+                            -- Select Subject --
+                        </option>
+                    </select>
+                </div>
+                <button
+                    class="continue-button"
+                    onclick="loadSelectedDateAttendance()"
+                >
+                    View Details
+                </button>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- QR Code Screen -->
+        <div id="qr-code-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container">
+                <h2>QR Code Attendance</h2>
+
+                <div style="margin: 20px 0">
+                    <h3 style="color: #333; margin-bottom: 15px">
+                        Select Period:
+                    </h3>
+                    <div
+                        id="qr-periods-selection"
+                        style="
+                            background: rgba(255, 255, 255, 0.8);
+                            padding: 16px;
+                            border-radius: 12px;
+                            margin: 16px 0;
+                            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                        "
+                    >
+                        <!-- Period selection will be populated here -->
+                    </div>
+                </div>
+
+                <div style="margin: 20px 0">
+                    <h3 style="color: #333; margin-bottom: 15px">
+                        Select Subject:
+                    </h3>
+                    <div class="input-group">
+                        <select id="qr-subject-select" required>
+                            <option value="" disabled selected>
+                                -- Select Subject --
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div
+                    id="qr-code-container"
+                    style="text-align: center; margin: 20px 0"
+                >
+                    <div
+                        id="qr-code-display"
+                        style="
+                            margin: 20px 0;
+                            min-height: 200px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            border: 2px dashed #ccc;
+                            border-radius: 10px;
+                        "
+                    >
+                        <p style="color: #666">
+                            Select period and subject, then generate QR code
+                        </p>
+                    </div>
+                    <p style="color: #666; font-size: 14px">
+                        Students can scan this QR code to mark their attendance
+                    </p>
+                </div>
+                <button
+                    class="continue-button"
+                    onclick="generateAttendanceQR()"
+                >
+                    Generate QR Code
+                </button>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Analytics Dashboard Screen -->
+        <div id="analytics-dashboard-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container" style="max-width: 900px">
+                <h2 style="color: white">Analytics Dashboard</h2>
+                <div id="analytics-content" style="color: white">
+                    <p>Loading analytics data...</p>
+                </div>
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Bulk Import Screen -->
+        <div id="bulk-import-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container">
+                <h2 style="color: white">Bulk Student Import</h2>
+                <div style="margin: 20px 0; text-align: left">
+                    <h3 style="color: white; margin-bottom: 15px">
+                        Upload Excel/CSV File
+                    </h3>
+                    <p
+                        style="
+                            color: #ccc;
+                            font-size: 14px;
+                            margin-bottom: 15px;
+                        "
+                    >
+                        Please ensure your file has columns: "Roll Number" and
+                        "Name"
+                    </p>
+                    <div class="input-group">
+                        <input
+                            type="file"
+                            id="bulk-import-file"
+                            accept=".csv,.xlsx,.xls"
+                            style="
+                                background: rgba(255, 255, 255, 0.2);
+                                color: white;
+                                padding: 10px;
+                                border-radius: 25px;
+                                width: 90%;
+                                border: 2px solid rgba(99, 102, 241, 0.2);
+                            "
+                        />
+                    </div>
+                    <button
+                        type="button"
+                        onclick="processBulkImport()"
+                        style="
+                            margin-top: 10px;
+                            width: auto;
+                            padding: 10px 20px;
+                        "
+                    >
+                        Process File
+                    </button>
+                </div>
+
+                <div id="import-preview" style="margin: 20px 0; display: none">
+                    <h3 style="color: white">Preview</h3>
+                    <div
+                        id="import-preview-content"
+                        style="
+                            background: rgba(255, 255, 255, 0.1);
+                            padding: 15px;
+                            border-radius: 8px;
+                            max-height: 300px;
+                            overflow-y: auto;
+                        "
+                    ></div>
+                    <div style="margin-top: 15px">
+                        <button
+                            onclick="confirmBulkImport()"
+                            style="background: #4caf50; margin-right: 10px"
+                        >
+                            Confirm Import
+                        </button>
+                        <button
+                            onclick="cancelBulkImport()"
+                            style="background: #f44336"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="import-results" style="margin: 20px 0; display: none">
+                    <div id="import-results-content"></div>
+                </div>
+
+                <button class="continue-button" onclick="goBackToAttendance()">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Student QR Attendance Screen -->
+        <div id="student-qr-attendance-screen" class="form-container hidden">
+            <img src="logo.jpeg" alt="Attendance App Logo" class="top-logo" />
+            <div class="register-container">
+                <h2>Mark Your Attendance</h2>
+                <div
+                    id="qr-attendance-info"
+                    style="
+                        background: #f0f8ff;
+                        padding: 15px;
+                        border-radius: 8px;
+                        margin-bottom: 20px;
+                    "
+                >
+                    <p style="margin: 0; color: #333; font-size: 14px">
+                        Loading class information...
+                    </p>
+                </div>
+                <form id="studentQRAttendanceForm">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="student-roll-number"
+                            placeholder="Enter your Roll Number"
+                            required
+                            style="text-transform: uppercase"
+                        />
+                        <span class="icon">🔢</span>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="student-name-confirm"
+                            placeholder="Enter your Name"
+                            required
+                        />
+                        <span class="icon">👤</span>
+                    </div>
+                    <button type="submit">Mark Present</button>
+                </form>
+                <div
+                    id="qr-attendance-status"
+                    style="margin-top: 20px; text-align: center"
+                ></div>
+            </div>
+        </div>
+
+        <script>
+            // Listen for hash changes to handle QR attendance
+            window.addEventListener("hashchange", function () {
+                if (window.location.hash.includes("#qr-attendance")) {
+                    checkForQRAttendance();
+                }
+            });
+        </script>
+        <script src="script.js"></script>
+    </body>
+</html>
